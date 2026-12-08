@@ -22,7 +22,7 @@
 .vwgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.vwcard{position:relative;display:flex;gap:14px;align-items:flex-start;border:2px solid #dfe5ea;border-radius:16px;padding:14px;background:#fff;color:#1b2733}
 .vwcard.top{border-color:#d98a4e}.vwcard.sel{box-shadow:0 0 0 3px rgba(31,78,107,.35)}.vwcard h3{margin:0 0 4px;font-size:1.1rem}.vwcard ul{margin:8px 0 12px;padding-left:18px;font-size:.92rem}.vwcard li{margin:3px 0}
 .vwpr b{font-size:1.5rem;color:#1f4e6b}.vwpr small{color:#667}.vwmock{width:120px;flex:0 0 120px;height:auto}.vwbadge{position:absolute;top:-11px;right:14px;background:#d98a4e;color:#fff;font-size:.75rem;font-weight:700;padding:3px 10px;border-radius:20px}
-@media(max-width:760px){.vwgrid{grid-template-columns:1fr}.vwmock{width:96px;flex-basis:96px}}</style>
+@media(max-width:760px){.vwgrid{grid-template-columns:1fr}.vwmock{width:96px;flex-basis:96px}}@media (max-width:600px){.navicons{min-width:0;max-width:calc(100vw - 170px);overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}.navicons::-webkit-scrollbar{display:none}.navicons .icbtn{flex:0 0 auto}}</style>
 <style id="lfcss">/* required styles */
 
 .leaflet-pane,
@@ -1217,7 +1217,7 @@ label.chk{display:flex;gap:8px;align-items:flex-start;margin:6px 0;font-weight:5
       <button class="icbtn" onclick="toggleQuick()" title="Schnellzugriff per Objektnummer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><span class="lbl">Schnellzugriff</span></button>
       <button class="icbtn" onclick="openWish()" title="Wunschliste">♥ <span class="lbl">Wunschliste</span> <span class="cnt" id="wishCnt">0</span></button>
       <button class="icbtn" id="navLogin" onclick="loginLink()" title="Vermieter-Login">👤 <span class="lbl" id="navLoginTxt">Anmelden</span></button>
-      <a class="icbtn" href="ruegen-spiel.html" title="Rügen als Strategiespiel" style="text-decoration:none;color:inherit">🎲 <span class="lbl">Inselspiel</span></a>
+      <a class="icbtn" href="ruegen-spiel.html#entdecken" title="Inselkarte: Sehenswürdigkeiten, Restaurants, Strände, Bus" style="text-decoration:none;color:inherit">🧭 <span class="lbl">Inselkarte</span></a>
       <button class="icbtn vm" id="navVm" onclick="showVm()" title="Für Vermieter">🔑 <span class="lbl">Für Vermieter</span></button>
       <button class="icbtn vm" id="navGast" onclick="showGast()" title="Unterkünfte finden">🏖️ <span class="lbl">Unterkünfte finden</span></button>
     </div>
@@ -1311,6 +1311,17 @@ label.chk{display:flex;gap:8px;align-items:flex-start;margin:6px 0;font-weight:5
   </div>
 </section>
 
+<section id="inselkarte" style="background:var(--white)">
+  <div class="wrap">
+    <style>.ekg{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}.ekk{display:flex;flex-direction:column;gap:6px;padding:16px;border-radius:14px;background:#fff;border:1px solid #e3dccb;text-decoration:none;color:inherit;box-shadow:0 4px 14px rgba(0,0,0,.05)}.ekk span{font-size:1.6rem}.ekk b{font-size:1rem}.ekk:hover{border-color:#1f4e6b}@media(max-width:760px){.ekg{grid-template-columns:1fr 1fr}}.ekspiel{margin-top:14px;font-size:.92rem;color:var(--muted,#667)}</style>
+    <div class="eyebrow">Rügen entdecken</div>
+    <h2>Alles für Ihren Urlaub – auf einer Karte</h2>
+    <p class="muted" style="max-width:720px">Sehenswürdigkeiten, Restaurants, Museen, Badestrände und Bushaltestellen auf ganz Rügen – antippen, und die Karte zeigt alle Orte in der Nähe, mit Route.</p>
+    <div class="ekg"><a class="ekk" href="ruegen-spiel.html#entdecken=sight"><span>🏛</span><b>Sehenswürdigkeiten</b></a><a class="ekk" href="ruegen-spiel.html#entdecken=food"><span>🍽</span><b>Restaurants</b></a><a class="ekk" href="ruegen-spiel.html#entdecken=museum"><span>🖼</span><b>Museen</b></a><a class="ekk" href="ruegen-spiel.html#entdecken=beach"><span>🏖</span><b>Badestrände</b></a><a class="ekk" href="ruegen-spiel.html#entdecken=bus"><span>🚌</span><b>Bushaltestellen & Bahn</b></a><a class="ekk" href="ruegen-spiel.html#entdecken=view"><span>🔭</span><b>Aussichtspunkte & Parks</b></a><a class="ekk" href="ruegen-spiel.html#entdecken=shop"><span>🛍</span><b>Einkaufen</b></a><a class="ekk" href="ruegen-spiel.html#entdecken=weather"><span>🌡</span><b>Wetter</b></a></div>
+    <p class="ekspiel">Für Regentage: <a href="ruegen-spiel.html">Rügen als Strategiespiel</a> – gratis im Browser.</p>
+  </div>
+</section>
+
 <section id="orte" style="background:var(--white)">
   <div class="wrap">
     <div class="eyebrow">Beliebte Urlaubsorte</div>
@@ -1343,19 +1354,7 @@ label.chk{display:flex;gap:8px;align-items:flex-start;margin:6px 0;font-weight:5
   </div>
 </section>
 
-<section id="inselspiel" style="padding-top:8px">
-  <div class="wrap">
-    <style>.insp{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:24px;align-items:center;text-decoration:none;color:#f4e7c4;background:linear-gradient(135deg,#13213a,#1f5f7a);border-radius:16px;padding:26px 24px;border:1px solid rgba(226,194,122,.45)}.insp video{width:100%;aspect-ratio:9/16;border-radius:12px;object-fit:cover;background:#0b1424;box-shadow:0 8px 24px rgba(0,0,0,.35)}@media(max-width:600px){.insp{grid-template-columns:minmax(0,1fr)}.insp video{max-width:240px;margin:0 auto}}</style>
-    <a class="insp" href="ruegen-spiel.html">
-      <video src="ruegen-spiel-short.mp4" poster="ruegen-spiel-short.jpg" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video><div>
-      <div class="eyebrow" style="color:#e2c27a">Spiel</div>
-      <h2 style="color:#e2c27a;margin:.2em 0 .3em">Rügen als Strategiespiel</h2>
-      <p style="margin:0 0 16px;max-width:680px">Die Insel als Hex-Karte wie in Civilization: 39 Gemeinden, echte Zahlen zu Einwohnern und Übernachtungen, 40 Ausflugsziele und Inselaufträge zum Mitraten. <b>Kostenlos im Browser.</b></p>
-      <span class="btn" style="display:inline-block">Gratis spielen</span>
-      </div>
-    </a>
-  </div>
-</section>
+
 
 <section id="saisons" style="padding:40px 0 0"><div class="wrap"><h3 style="margin-top:34px">Saisonzeiten im Portal</h3>
     <div class="seasons" id="seasonBox"></div>
