@@ -1205,7 +1205,7 @@ document.addEventListener("keydown",e=>{if(!lb.classList.contains("on"))return;i
 (function(){
   if(!window.L){$("map").innerHTML='<iframe class="map" style="margin:0;height:100%" src="https://www.openstreetmap.org/export/embed.html?bbox=13.62%2C54.265%2C13.74%2C54.31&layer=mapnik"></iframe>';return}
   const map=L.map("map",{scrollWheelZoom:false}).setView([54.293,13.68],12);
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",{attribution:"© OpenStreetMap © CARTO"}).addTo(map);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap"}).addTo(map);
   OBJECTS.forEach(o=>L.marker([o.lat,o.lng]).addTo(map).bindPopup(`<div class="pop"><b>${o.name}</b><br>${o.place}<br>ab ${minPrice(o)} € / Nacht<br><a href="#${o.id}">Zur Wohnung</a></div>`));
 })();
 </script>
