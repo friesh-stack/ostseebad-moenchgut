@@ -444,7 +444,7 @@ function newsFetch(workerUrl){
           <dt>Hund (max. 2)</dt><dd>5 € / Nacht</dd>
           <dt>Kinder bis 2 Jahre</dt><dd>frei</dd>
           <dt>Babybett & Hochstuhl</dt><dd>5 € einmalig</dd>
-          <dt>Wäschepaket (Bettwäsche + Handtücher)</dt><dd>25 € / Person</dd>
+          <dt>Wäschepaket (Bettwäsche + Handtücher)</dt><dd>30 € / Person</dd>
           <dt>Strandkorb am Hausstrand</dt><dd>12 € / Tag · 60 € / Woche</dd>
         </dl>
       </div>
@@ -649,7 +649,7 @@ function newsFetch(workerUrl){
     <div style="margin-top:24px">
       <details><summary>Wie lange muss ich mindestens bleiben?</summary><p>In der Vor- und Nachsaison ab 3 Nächten, in der Hauptsaison und zwischen Ende Mai und Mitte September ab 7 Nächten. Kürzere Aufenthalte fragen Sie gern an – manchmal passt eine Lücke genau.</p></details>
       <details><summary>Sind Hunde erlaubt?</summary><p>Ja, bis zu zwei Hunde sind herzlich willkommen (5 € pro Hund und Nacht). Die Gärten sind eingezäunt, und es gibt auf Mönchgut ausgewiesene Hundestrände.</p></details>
-      <details><summary>Muss ich Bettwäsche mitbringen?</summary><p>Sie können sie mitbringen oder bequem unser Wäschepaket buchen (25 € pro Person: Bettwäsche, Hand- und Badetuch).</p></details>
+      <details><summary>Muss ich Bettwäsche mitbringen?</summary><p>Sie können sie mitbringen oder bequem unser Wäschepaket buchen (30 € pro Person: Bettwäsche, Hand- und Badetuch).</p></details>
       <details><summary>Wie läuft die Zahlung?</summary><p>Nach Ihrer Buchungsbestätigung erhalten Sie eine Rechnung. 50 % sind als Anzahlung fällig, der Rest 7 Tage vor Anreise per Überweisung.</p></details>
       <details><summary>Was ist die Kurkarte?</summary><p>Mit der Kurabgabe erhalten Sie die Kurkarte des Ostseebads Mönchgut. Mit ihr sind zahlreiche Veranstaltungen kostenlos – zum Beispiel Konzerte am Hafen, Naturvorträge und Strandyoga.</p></details>
       <details><summary>Gibt es WLAN?</summary><p>Ja, alle Unterkünfte haben kostenloses WLAN.</p></details>
@@ -985,14 +985,14 @@ function quote(){
   for(var d2=new Date(A);d2<=B;d2=addDays(d2,1)){var hs=kurSeasonHigh(d2);
     kur+=erw*(hs?3.37:2.54);kids.forEach(function(k){if(k>=7&&k<=14)kur+=hs?1.69:1.27;else if(k>14)kur+=hs?3.37:2.54});kur+=hund*1}
   kur=Math.round(kur*100)/100;
-  var waesche=w*25,baby=$("f_baby").checked?5:0,korb=$("f_korb").checked?Math.floor(n/7)*60+Math.min(n%7*12,60):0;
+  var waesche=w*30,baby=$("f_baby").checked?5:0,korb=$("f_korb").checked?Math.floor(n/7)*60+Math.min(n%7*12,60):0;
   var lines=[];
   if(unknown)lines.push({t:"Miete "+n+" Nächte",m:"Preis folgt persönlich",v:null});
   else Object.keys(bySeason).forEach(function(s){var x=bySeason[s];lines.push({t:x.n+" Nächte "+SNAME[s],m:x.n+" × "+x.p+" €",v:x.sum})});
   if(extraP)lines.push({t:"Zusätzliche Personen",m:(pers-u.basis)+" Pers. × "+n+" Nächte × 5 €",v:extraP});
   if(extraH)lines.push({t:hund===1?"Hund":"Hunde",m:hund+" × "+n+" Nächte × 5 €",v:extraH});
   lines.push({t:"Endreinigung",m:"pauschal",v:u.reinigung||ENDREINIGUNG});
-  if(waesche)lines.push({t:"Wäschepakete",m:w+" × 25 €",v:waesche});
+  if(waesche)lines.push({t:"Wäschepakete",m:w+" × 30 €",v:waesche});
   if(baby)lines.push({t:"Babybett & Hochstuhl",m:"einmalig",v:baby});
   if(korb)lines.push({t:"Strandkorb",m:n+" Tage",v:korb});
   lines.push({t:"Kurabgabe Ostseebad Mönchgut",m:(n+1)+" Tage inkl. An- und Abreise",v:kur});
@@ -1214,7 +1214,7 @@ var VA_WISSEN = [
 "• Strandvilla 8a (170 qm, max. 6 Personen): Doppelhaushälfte Am Strandpark, ca. 100 m zum weißen Sandstrand. Wohnraum ca. 30 qm mit Eckcouch und Kamin, große Küche mit Küchenzeile, Geschirrspüler und Esstisch für 6, kleine Küchenterrasse und Wohnzimmer-Terrasse, eigener Garten mit Tor. Oben 2 Schlafzimmer mit Doppelbett, Bad mit Eckbadewanne, Doppelwaschbecken, Dusche mit Massagepaneel und eigener Sauna für 6 Personen, zweites Bad mit ebenerdiger Dusche. Spitzboden mit ausziehbarem Bett (2 Schlafplätze) und Couch. 2–3 Stellplätze. KEINE Wallbox.",
 "• Strandvilla 8b (170 qm, max. 6 Personen): andere Hälfte desselben Doppelhauses, spiegelbildlich und fast gleich eingerichtet: Wohnraum ca. 30 qm mit Eck-Ledercouch, Kamin, große Küche mit Küchenzeile, zwei Terrassen, eigener Garten, Wellnessbad mit Eckwanne, Regendusche, eigener Sauna für 6 Personen und Crosstrainer, zweites Bad, 2 Schlafzimmer mit Doppelbett, Spitzboden mit ausziehbarem Bett. Bis 3 Stellplätze und Wallbox 22 kW für E-Autos.",
 "Alle Unterkünfte: Hunde willkommen (max. 2, je 5 € pro Nacht), WLAN, Schlüsseltresor (kontaktlose Anreise), Anreise ab 16 Uhr, Abreise bis 10 Uhr.",
-"NEBENKOSTEN: Endreinigung Dünenvilla 3/5: 85 €, Strandvilla 8a/8b: 180 €. Weitere Person ab der 3.: 5 € pro Nacht (Kinder bis 2 Jahre frei). Wäschepaket (Bettwäsche + Handtücher) 25 € pro Person. Babybett & Hochstuhl 5 € einmalig. Strandkorb am Hausstrand 12 € pro Tag / 60 € pro Woche. Anzahlung ca. 50 % sieben Tage nach Buchungsbestätigung, Rest 7 Tage vor Anreise. Kostenlose Stornierung bis zur Fälligkeit der Anzahlung.",
+"NEBENKOSTEN: Endreinigung Dünenvilla 3/5: 85 €, Strandvilla 8a/8b: 180 €. Weitere Person ab der 3.: 5 € pro Nacht (Kinder bis 2 Jahre frei). Wäschepaket (Bettwäsche + Handtücher) 30 € pro Person. Babybett & Hochstuhl 5 € einmalig. Strandkorb am Hausstrand 12 € pro Tag / 60 € pro Woche. Anzahlung ca. 50 % sieben Tage nach Buchungsbestätigung, Rest 7 Tage vor Anreise. Kostenlose Stornierung bis zur Fälligkeit der Anzahlung.",
 "SAISONS (wie im Belegungsplan): Hauptsaison 16.6.–14.9., 23.12.–5.1. und rund um Feiertage (3 Tage davor bis 1 Tag danach); Nebensaison 1.5.–15.6. und 15.9.–31.10.; Nebensaison II übrige Zeit (November bis April). Mindestaufenthalt: Ende Mai bis Mitte September 7 Nächte, sonst 3 Nächte – kürzere Lücken auf Anfrage.",
 "KURABGABE Ostseebad Mönchgut 2026 (pro Person und Tag, An- und Abreisetag zählen): Hauptsaison 1.5.–31.10. und 20.12.–6.1.: Erwachsene 3,37 €, Kinder 7–14 Jahre 1,69 €; Nebensaison: Erwachsene 2,54 €, Kinder 7–14 Jahre 1,27 €; Kinder unter 7 frei; Hund 1,00 €. Mit der Kurkarte sind viele Veranstaltungen kostenlos und Busse auf Mönchgut (u. a. Thiessow, Gager, Middelhagen, Göhren, Baabe, Sellin) im Rahmen von 'Bus frei' gratis.",
 "KURVERWALTUNG MÖNCHGUT: Dorfstraße 4, 18586 Ostseebad Mönchgut (Middelhagen), Telefon 038308 66010, E-Mail info@ostseebad-moenchgut.de, www.ostseebad-moenchgut.de. Tourist-Information im Kursaal Thiessow: Hauptstraße 36, Thiessow, gleiche Telefonnummer.",
@@ -1456,7 +1456,7 @@ function klKB(){
   var kb="HEUTE: "+fmtLong(new Date())+".\n\n"+VA_WISSEN+
     "\n\nNACHTPREISE für 2 Personen je Unterkunft nach Datum (exakt wie im Belegungsplan, inkl. Feiertagsregel):\n"+
     UNITS.map(function(u){return "- "+u.name+" (max. "+u.max+" Pers., Endreinigung "+(u.reinigung||ENDREINIGUNG)+" €): "+klPriceRanges(u)}).join("\n")+
-    "\n\nPREISRECHNUNG: Summe der Nachtpreise (Nächte = Abreise minus Anreise) + 5 € je Nacht für jede Person ab der 3. (Kinder bis 2 Jahre zählen nicht) + 5 € je Hund und Nacht + Endreinigung + Wäschepakete 25 € je Paket + Babybett & Hochstuhl 5 € einmalig + Strandkorb 12 €/Tag bzw. 60 €/Woche + Kurabgabe für jeden Tag inklusive An- und Abreisetag. Mindestaufenthalt 28.5.–20.9.: 7 Nächte, sonst 3 Nächte. Den genauen Gesamtpreis berechnet das Anfrageformular auf der Seite – sobald ein FORMULARSTAND gemeldet wird, nenne genau diesen Betrag."+
+    "\n\nPREISRECHNUNG: Summe der Nachtpreise (Nächte = Abreise minus Anreise) + 5 € je Nacht für jede Person ab der 3. (Kinder bis 2 Jahre zählen nicht) + 5 € je Hund und Nacht + Endreinigung + Wäschepakete 30 € je Paket + Babybett & Hochstuhl 5 € einmalig + Strandkorb 12 €/Tag bzw. 60 €/Woche + Kurabgabe für jeden Tag inklusive An- und Abreisetag. Mindestaufenthalt 28.5.–20.9.: 7 Nächte, sonst 3 Nächte. Den genauen Gesamtpreis berechnet das Anfrageformular auf der Seite – sobald ein FORMULARSTAND gemeldet wird, nenne genau diesen Betrag."+
     "\n\nFREIE ZEITRÄUME (nächste 12 Monate, "+(liveOK?"live aus D-Buchung":"letzter bekannter Stand – Gastgeber bestätigt")+"):\n"+JSON.stringify(free);
   if(window.NEWS&&NEWS.meldungen&&NEWS.meldungen.length)kb+="\n\nAKTUELLES AUF MÖNCHGUT (Stand "+new Date(NEWS.stand).toLocaleDateString("de-DE")+"):\n"+
     (NEWS.tipp?"Tipp der Woche: "+NEWS.tipp.titel+" – "+NEWS.tipp.text+"\n":"")+
