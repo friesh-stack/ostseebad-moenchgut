@@ -947,7 +947,7 @@ function pick(id){if($("f_unit").value!==id)resetOffer();$("f_unit").value=id;fi
 
 function loadLive(){
   if(!SCRIPT_URL){$("calNote").textContent="";return}
-  fetch(SCRIPT_URL+"?action=public").then(function(r){return r.json()}).then(function(j){
+  fetch((MAILER_URL||SCRIPT_URL)+"?action=public").then(function(r){return r.json()}).then(function(j){
     if(!j||!j.ok)throw 0;
     if(j.belegt&&Object.keys(j.belegt).length){BELEGT=j.belegt;liveOK=true}
     if(j.preise)UNITS.forEach(function(u){var p=j.preise[u.id];if(p&&(p.off||p.ns||p.hs)){
