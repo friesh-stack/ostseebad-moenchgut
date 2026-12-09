@@ -712,7 +712,7 @@ var MEDIA={"img": {"dv3_wohnen": "data:image/webp;base64,UklGRuqIAABXRUJQVlA4IN6
    ============================================================ */
 var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwbFV9MBeZzGVtFj8bHhRv6jubwXEReZvvAQPdPnAxgL8PGWOPSDIX26eq3bJGFa2N6vw/exec";
 var MAIL = "info@duenenvilla.de";
-var MAILER_URL = ""; // Web-App-URL des Mailer-Skripts (Google Apps Script) – leer = E-Mail-Programm des Gastes öffnet sich
+var MAILER_URL = "https://script.google.com/macros/s/AKfycbw9DkdhW-MLhNXYj5vmIRyd-6ZMfqRMiCi79sL7caJfFrpFa6b3TA5HipAvfRDCBMmk/exec"; // Web-App-URL des Mailer-Skripts (Google Apps Script) – leer = E-Mail-Programm des Gastes öffnet sich
 var FOTO_BASE = "https://pub-de913628993f4347a9f7f63ea9305d51.r2.dev"; // Cloudflare R2
 var FOTOS_PRO_WOHNUNG = 10;   // es werden ordner/1.jpg … ordner/10.jpg probiert
 var HERO_FOTO = FOTO_BASE + "/dv5/1.jpg"; // Titelbild (leer lassen = nur Farbverlauf)
@@ -1128,7 +1128,7 @@ function mailOffer(){
     if(b){b.disabled=true;b.textContent="Wird gesendet …"}
     fetch(MAILER_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({art:"angebot",gastMail:to,antwortAn:MAIL,betreff:"Ihr Angebot "+LASTO.nr+" – "+LASTQ.u.name,text:offerText(LASTQ,LASTO,LAST)})})
       .then(function(r){return r.json()}).then(function(j){if(!j||!j.ok)throw 0;if(b)b.textContent="Per E-Mail gesendet ✓";alert("Das Angebot wurde an "+to+" geschickt.")})
-      .catch(function(){if(b){b.disabled=false;b.textContent="Per E-Mail senden"}alert("Senden hat leider nicht geklappt – bitte später noch einmal versuchen oder herunterladen.")});
+      .catch(function(){if(b){b.disabled=false;b.textContent="Per E-Mail senden"}location.href="mailto:"+to+"?subject="+encodeURIComponent("Ihr Angebot "+LASTO.nr+" – "+LASTQ.u.name)+"&body="+encodeURIComponent(offerText(LASTQ,LASTO,LAST))});
     return}
   location.href="mailto:"+MAIL+"?subject="+encodeURIComponent("Angebot "+LASTO.nr+" – "+LASTQ.u.name)+"&body="+encodeURIComponent(offerText(LASTQ,LASTO,LAST));
 }
