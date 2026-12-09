@@ -436,8 +436,8 @@ function newsFetch(workerUrl){
         </div>
         <label>Nachricht</label><textarea id="note" placeholder="Wünsche, Fragen, Ankunftszeit …"></textarea>
         <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
-          <button class="btn" type="submit" id="sendBtn">Anfrage senden</button>
-          <button class="btn" type="button" style="background:#25d366" onclick="sendWhatsApp()">Per WhatsApp</button>
+          <button class="btn" type="submit" id="sendBtn">✉️ Per E-Mail senden</button>
+          <button class="btn" type="button" style="background:#25d366" onclick="sendWhatsApp()">💬 Per WhatsApp senden</button>
         </div>
         <div class="msg" id="msg"></div>
       </form>
@@ -836,18 +836,18 @@ async function submitInquiry(source){
   }
   if(CONFIG.email){location.href=`mailto:${CONFIG.email}?subject=${encodeURIComponent("Anfrage "+cur.name)}&body=${encodeURIComponent(enquiryText())}`;
     return {ok:true,msg:"Ihr Mailprogramm öffnet sich mit der fertigen Anfrage – bitte nur noch absenden."}}
-  return {ok:false,msg:"Die Anfrage konnte gerade nicht gesendet werden. Bitte nutzen Sie den WhatsApp-Knopf."};
+  return {ok:false,msg:(!CONFIG.email&&!CONFIG.whatsapp)?"Beispiel-Website: Hier geht Ihre fertige Anfrage per E-Mail an den Vermieter.":"Die Anfrage konnte gerade nicht gesendet werden. Bitte nutzen Sie den WhatsApp-Knopf."};
 }
 async function sendEnquiry(e){
   e.preventDefault();
   const b=$("sendBtn");b.disabled=true;b.textContent="Wird gesendet …";
   const res=await submitInquiry("Formular");
-  b.disabled=false;b.textContent=res.ok?"✓ Gesendet":"Anfrage senden";
-  $("msg").textContent=res.msg;$("msg").style.color=res.ok?"var(--teal)":"#c0533f";
+  b.disabled=false;b.textContent=res.ok?"✓ Gesendet":"✉️ Per E-Mail senden";
+  $("msg").textContent=res.msg;$("msg").style.color=(res.ok||/^Beispiel/.test(res.msg))?"var(--teal)":"#c0533f";
   return false;
 }
 function sendWhatsApp(){
-  if(!CONFIG.whatsapp){$("msg").textContent="Hinweis für den Betreiber: Bitte im Quelltext unter CONFIG.whatsapp eine Nummer eintragen.";return}
+  if(!CONFIG.whatsapp){$("msg").textContent="Beispiel-Website: Hier öffnet sich WhatsApp mit Ihrer fertigen Anfrage an den Vermieter.";$("msg").style.color="var(--teal)";return}
   open(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(enquiryText())}`,"_blank");
 }
 selectObj(OBJECTS[0].id);
