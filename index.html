@@ -1898,6 +1898,8 @@ var EXAMPLES = [
 ];
 
 /* ---------- Vermieter & Unterkünfte im Portal ---------- */
+/* Daten aus Speicher/Backend übernehmen, ohne fest eingetragene Kontaktdaten mit leeren Werten zu überschreiben */
+function vMerge(k,v){var o=VERMIETER[k]||{},n=Object.assign({},o,v||{});["whatsapp","email","website","anrede","firma"].forEach(function(f){if(!n[f]&&o[f])n[f]=o[f]});VERMIETER[k]=n}
 var VERMIETER = {
   dv:{ id:"dv", nr:1001, firma:"Dünenvilla & Strandvilla", anrede:"Herr Fries", email:"dbuchung@gmail.com", whatsapp:"+4915122833699", website:"https://xn--ostseebad-mnchgut-9zb.de/duenenvilla.html" },
   iz:{ id:"iz", nr:1002, firma:"Inselzeit Mönchgut", anrede:"", email:"", whatsapp:"", website:"https://xn--ostseebad-mnchgut-9zb.de/inselzeit-moenchgut.html" }
@@ -2221,7 +2223,7 @@ function sendInq(kanal){
   var text=inqText(),rec={id:"a"+Date.now(),listing:l.id,listingName:l.name,vid:l.vid,von:$("q_von").value,bis:$("q_bis").value,erwachsene:+$("q_erw").value,kinder:((SEARCH||{}).kids||KIDS).length,hunde:+$("q_hund").value,name:name,email:mail,telefon:tel,nachricht:$("q_msg").value.trim(),text:text,preis:QQ?euro(QQ.total):"",kanal:kanal,zeit:new Date().toISOString()};
   api("inquiry",{inquiry:rec}).catch(function(){var a=lsGet("om_inq",[]);a.unshift(rec);lsSet("om_inq",a.slice(0,200))});
   var to=v.email||PORTAL.kontakt.email,wa=intlNr(v.whatsapp||PORTAL.kontakt.whatsapp);
-  if(kanal==="whatsapp"){if(!wa){toast("Für diesen Vermieter ist keine WhatsApp-Nummer hinterlegt – bitte per E-Mail senden",3600);return}window.open("https://wa.me/"+wa+"?text="+encodeURIComponent(text),"_blank")}
+  if(kanal==="whatsapp"){if(!wa){toast("Für diesen Vermieter ist keine WhatsApp-Nummer hinterlegt – bitte per E-Mail senden",3600);return}var wu="https://wa.me/"+wa+"?text="+encodeURIComponent(text),w0=null;try{w0=window.open(wu,"_blank")}catch(e){}if(!w0)location.href=wu}
   else{var betr="Anfrage "+l.name+(rec.von?" ab "+parse(rec.von).toLocaleDateString("de-DE"):"");
     if(MAILER_URL){var ok0=$("qOk");ok0.classList.remove("hidden");ok0.textContent="Wird gesendet …";
       fetch(MAILER_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({art:"anfrage",an:to,gastMail:mail,betreff:betr,text:text})})
@@ -3071,10 +3073,10 @@ function icalSend(){
 function loadPortal(){
   LIST=SEED.slice();
   var p1=IDB.open().then(function(){return Promise.all([IDB.get("local_listings"),IDB.get("draft")])}).then(function(r){
-    var vs=lsGet("om_vermieter",{});Object.keys(vs).forEach(function(k){VERMIETER[k]=vs[k]});
+    var vs=lsGet("om_vermieter",{});Object.keys(vs).forEach(function(k){vMerge(k,vs[k])});
     (r[0]||[]).forEach(function(l){if(VERMIETER[l.vid])LIST.push(l)});
     if(r[1]&&r[1].units){DRAFT=Object.assign(DRAFT,r[1]);DRAFT.photos.forEach(function(p){p.pending=false})}});
-  var p2=PORTAL.backend?fetch(PORTAL.backend+"?action=listings").then(function(r){return r.json()}).then(function(j){if(!j||!j.ok)return;(j.vermieter||[]).forEach(function(v){VERMIETER[v.id]=v});var ids={};LIST.forEach(function(l){ids[l.id]=1});(j.listings||[]).forEach(function(l){if(!ids[l.id])LIST.push(l)})}).catch(function(){}):Promise.resolve();
+  var p2=PORTAL.backend?fetch(PORTAL.backend+"?action=listings").then(function(r){return r.json()}).then(function(j){if(!j||!j.ok)return;(j.vermieter||[]).forEach(function(v){vMerge(v.id,v)});var ids={};LIST.forEach(function(l){ids[l.id]=1});(j.listings||[]).forEach(function(l){if(!ids[l.id])LIST.push(l)})}).catch(function(){}):Promise.resolve();
   return Promise.all([p1,p2]);
 }
 (function(){
