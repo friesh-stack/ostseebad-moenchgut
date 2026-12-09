@@ -1816,6 +1816,8 @@ var PORTAL = {
   kontakt: { name: "Ostseebad Mönchgut", email: "dbuchung@gmail.com", whatsapp: "" }   // whatsapp z. B. "4917612345678"
 };
 
+var MAILER_URL = ""; // Web-App-URL des Mailer-Skripts – leer = E-Mail-Programm öffnet sich
+
 /* Angebote für Vermieter – Preis leer lassen = „Preis auf Anfrage“ */
 var PAKETE = [
   { id:"portal",  name:"KI-Website", provision:"0 %", grundgebuehr:"9,99 €", einheit:"pro Monat · oder 99 € im Jahr",
@@ -1897,7 +1899,7 @@ var EXAMPLES = [
 
 /* ---------- Vermieter & Unterkünfte im Portal ---------- */
 var VERMIETER = {
-  dv:{ id:"dv", nr:1001, firma:"Dünenvilla & Strandvilla", anrede:"Herr Fries", email:"dbuchung@gmail.com", whatsapp:"", website:"https://xn--ostseebad-mnchgut-9zb.de/duenenvilla.html" },
+  dv:{ id:"dv", nr:1001, firma:"Dünenvilla & Strandvilla", anrede:"Herr Fries", email:"dbuchung@gmail.com", whatsapp:"+4915122833699", website:"https://xn--ostseebad-mnchgut-9zb.de/duenenvilla.html" },
   iz:{ id:"iz", nr:1002, firma:"Inselzeit Mönchgut", anrede:"", email:"", whatsapp:"", website:"https://xn--ostseebad-mnchgut-9zb.de/inselzeit-moenchgut.html" }
 };
 var SEED = [
@@ -2220,7 +2222,13 @@ function sendInq(kanal){
   api("inquiry",{inquiry:rec}).catch(function(){var a=lsGet("om_inq",[]);a.unshift(rec);lsSet("om_inq",a.slice(0,200))});
   var to=v.email||PORTAL.kontakt.email,wa=intlNr(v.whatsapp||PORTAL.kontakt.whatsapp);
   if(kanal==="whatsapp"){if(!wa){toast("Für diesen Vermieter ist keine WhatsApp-Nummer hinterlegt – bitte per E-Mail senden",3600);return}window.open("https://wa.me/"+wa+"?text="+encodeURIComponent(text),"_blank")}
-  else location.href="mailto:"+to+"?subject="+encodeURIComponent("Anfrage "+l.name+(rec.von?" ab "+parse(rec.von).toLocaleDateString("de-DE"):""))+"&body="+encodeURIComponent(text);
+  else{var betr="Anfrage "+l.name+(rec.von?" ab "+parse(rec.von).toLocaleDateString("de-DE"):"");
+    if(MAILER_URL){var ok0=$("qOk");ok0.classList.remove("hidden");ok0.textContent="Wird gesendet …";
+      fetch(MAILER_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({art:"anfrage",an:to,gastMail:mail,betreff:betr,text:text})})
+       .then(function(r){return r.json()}).then(function(j){if(!j||!j.ok)throw 0;ok0.innerHTML="Danke! Ihre Anfrage ist beim Vermieter eingegangen. Sie erhalten die Antwort "+(mail?"per E-Mail an "+esc(mail):"telefonisch")+"."})
+       .catch(function(){location.href="mailto:"+to+"?subject="+encodeURIComponent(betr)+"&body="+encodeURIComponent(text);ok0.innerHTML="Ihre Nachricht ist in Ihrem E-Mail-Programm vorbereitet – bitte dort noch auf <b>Senden</b> tippen."});
+      return}
+    location.href="mailto:"+to+"?subject="+encodeURIComponent(betr)+"&body="+encodeURIComponent(text)}
   var ok=$("qOk");ok.classList.remove("hidden");ok.innerHTML="Danke! Ihre Nachricht ist vorbereitet"+(kanal==="whatsapp"?" in WhatsApp":" in Ihrem E-Mail-Programm")+" – bitte dort noch auf <b>Senden</b> tippen. "+esc(v.firma)+" antwortet Ihnen direkt.";
 }
 

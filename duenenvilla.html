@@ -691,7 +691,7 @@ function newsFetch(workerUrl){
     <button class="btn" id="acceptBtn" onclick="acceptOffer()">Angebot annehmen</button>
     <button class="btn ghost" onclick="window.print()">Drucken / als PDF</button>
     <button class="btn ghost" onclick="downloadOffer()">Herunterladen</button>
-    <button class="btn ghost" onclick="mailOffer()">Per E-Mail senden</button>
+    <button class="btn ghost" id="mailBtn" onclick="mailOffer()">Per E-Mail senden</button>
     <div class="acceptdone" id="acceptDone">Vielen Dank! Ihre Zusage ist bei uns eingegangen. Wir prüfen die Verfügbarkeit und senden Ihnen die Buchungsbestätigung mit Rechnung per E-Mail.</div>
   </div>
 </div>
@@ -712,6 +712,7 @@ var MEDIA={"img": {"dv3_wohnen": "data:image/webp;base64,UklGRuqIAABXRUJQVlA4IN6
    ============================================================ */
 var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwbFV9MBeZzGVtFj8bHhRv6jubwXEReZvvAQPdPnAxgL8PGWOPSDIX26eq3bJGFa2N6vw/exec";
 var MAIL = "info@duenenvilla.de";
+var MAILER_URL = ""; // Web-App-URL des Mailer-Skripts (Google Apps Script) – leer = E-Mail-Programm des Gastes öffnet sich
 var FOTO_BASE = "https://pub-de913628993f4347a9f7f63ea9305d51.r2.dev"; // Cloudflare R2
 var FOTOS_PRO_WOHNUNG = 10;   // es werden ordner/1.jpg … ordner/10.jpg probiert
 var HERO_FOTO = FOTO_BASE + "/dv5/1.jpg"; // Titelbild (leer lassen = nur Farbverlauf)
@@ -942,7 +943,7 @@ function updSel(){
 }
 function clearSel(silent){selA=selB=null;if(!silent)renderCal();$("calSel").classList.remove("show")}
 function showCal(id){curUnit=id;clearSel(true);renderTabs();renderCal();location.hash="#belegung"}
-function pick(id){$("f_unit").value=id;fillSelects();calc();location.hash="#anfrage"}
+function pick(id){if($("f_unit").value!==id)resetOffer();$("f_unit").value=id;fillSelects();calc();location.hash="#anfrage"}
 
 function loadLive(){
   if(!SCRIPT_URL){$("calNote").textContent="";return}
@@ -1102,6 +1103,15 @@ function sendForm(e){
   });
   return false;
 }
+function resetOffer(){
+  if(!LAST&&!$("done").classList.contains("show"))return;
+  LAST=LASTQ=LASTO=null;
+  var b=$("sendBtn");b.disabled=false;b.textContent="Anfrage senden";
+  $("done").classList.remove("show");$("f_ds").checked=false;
+  var m=$("mailBtn");if(m){m.disabled=false;m.textContent="Per E-Mail senden"}
+  $("acceptBtn").disabled=false;$("acceptBtn").textContent="Angebot annehmen";$("acceptDone").style.display="none";
+  try{if(typeof KL!=="undefined"&&KL){KL.sent=false;KL.sending=false}}catch(e){}
+}
 function closeOffer(){$("offerWrap").classList.remove("on");document.body.style.overflow=""}
 function openOffer(){if(LASTO){$("offerWrap").classList.add("on");document.body.style.overflow="hidden"}}
 function acceptOffer(){
@@ -1112,6 +1122,14 @@ function acceptOffer(){
 }
 function mailOffer(){
   if(!LAST)return;
+  var b=$("mailBtn"),to=LAST.email;
+  if(MAILER_URL){
+    if(!mailOK(to)){to=(prompt("An welche E-Mail-Adresse dürfen wir Ihnen das Angebot schicken?",to||"")||"").trim();if(!mailOK(to)){if(to)alert("Die E-Mail-Adresse scheint nicht korrekt zu sein.");return}}
+    if(b){b.disabled=true;b.textContent="Wird gesendet …"}
+    fetch(MAILER_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({art:"angebot",gastMail:to,antwortAn:MAIL,betreff:"Ihr Angebot "+LASTO.nr+" – "+LASTQ.u.name,text:offerText(LASTQ,LASTO,LAST)})})
+      .then(function(r){return r.json()}).then(function(j){if(!j||!j.ok)throw 0;if(b)b.textContent="Per E-Mail gesendet ✓";alert("Das Angebot wurde an "+to+" geschickt.")})
+      .catch(function(){if(b){b.disabled=false;b.textContent="Per E-Mail senden"}alert("Senden hat leider nicht geklappt – bitte später noch einmal versuchen oder herunterladen.")});
+    return}
   location.href="mailto:"+MAIL+"?subject="+encodeURIComponent("Angebot "+LASTO.nr+" – "+LASTQ.u.name)+"&body="+encodeURIComponent(offerText(LASTQ,LASTO,LAST));
 }
 function downloadOffer(){
@@ -1137,6 +1155,7 @@ $("tabsR").onclick=function(e){var b=e.target.closest("button");if(!b)return;
   opts($("f_erw"),1,4,2);fillSelects();
   var t=new Date();$("f_von").min=$("f_bis").min=iso(t);
   ["f_unit","f_erw","f_kind"].forEach(function(id){$(id).addEventListener("change",function(){fillSelects();calc()})});
+  ["f_unit","f_von","f_bis","f_erw","f_kind","f_hund"].forEach(function(id){$(id).addEventListener("change",resetOffer)});
   ["f_von","f_bis","f_hund","f_waesche","f_baby","f_korb"].forEach(function(id){$(id).addEventListener("change",calc)});
   $("kidAges").addEventListener("change",calc);
   $("f_von").addEventListener("change",function(){if(!$("f_bis").value||$("f_bis").value<=this.value)$("f_bis").value=iso(addDays(parse(this.value),7));calc()});
