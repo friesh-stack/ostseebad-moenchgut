@@ -2219,22 +2219,33 @@ function inqText(){
   t+="\nIch freue mich auf Ihre Antwort!\n\nViele Grüße\n"+($("q_name").value.trim()||"[Ihr Name]")+($("q_tel").value.trim()?"\nTel./WhatsApp: "+$("q_tel").value.trim():"")+($("q_mail").value.trim()?"\nE-Mail: "+$("q_mail").value.trim():"");
   return t}
 function qText(){if($("qPrev"))$("qPrev").textContent=inqText()}
+var INQ_SENT={};
 function sendInq(kanal){
   var l=CUR,v=vOf(l),name=$("q_name").value.trim(),mail=$("q_mail").value.trim(),tel=$("q_tel").value.trim();
   if(!name){toast("Bitte Ihren Namen eintragen");$("q_name").focus();return}
   if(!mail&&!tel){toast("Bitte E-Mail oder Telefon angeben, damit der Vermieter antworten kann");return}
   var text=inqText(),rec={id:"a"+Date.now(),listing:l.id,listingName:l.name,vid:l.vid,von:$("q_von").value,bis:$("q_bis").value,erwachsene:+$("q_erw").value,kinder:((SEARCH||{}).kids||KIDS).length,hunde:+$("q_hund").value,name:name,email:mail,telefon:tel,nachricht:$("q_msg").value.trim(),text:text,preis:QQ?euro(QQ.total):"",kanal:kanal,zeit:new Date().toISOString()};
-  api("inquiry",{inquiry:rec}).catch(function(){var a=lsGet("om_inq",[]);a.unshift(rec);lsSet("om_inq",a.slice(0,200))});
-  var to=v.email||PORTAL.kontakt.email,wa=intlNr(v.whatsapp||PORTAL.kontakt.whatsapp);
-  if(kanal==="whatsapp"){if(!wa){toast("Für diesen Vermieter ist keine WhatsApp-Nummer hinterlegt – bitte per E-Mail senden",3600);return}var wu="https://wa.me/"+wa+"?text="+encodeURIComponent(text),w0=null;try{w0=window.open(wu,"_blank")}catch(e){}if(!w0)location.href=wu}
-  else{var betr="Anfrage "+l.name+(rec.von?" ab "+parse(rec.von).toLocaleDateString("de-DE"):"");
-    if(MAILER_URL){var ok0=$("qOk");ok0.classList.remove("hidden");ok0.textContent="Wird gesendet …";
-      fetch(MAILER_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({art:"anfrage",an:to,gastMail:mail,betreff:betr,text:text})})
-       .then(function(r){return r.json()}).then(function(j){if(!j||!j.ok)throw 0;ok0.innerHTML="Danke! Ihre Anfrage ist beim Vermieter eingegangen. Sie erhalten die Antwort "+(mail?"per E-Mail an "+esc(mail):"telefonisch")+"."})
-       .catch(function(){location.href="mailto:"+to+"?subject="+encodeURIComponent(betr)+"&body="+encodeURIComponent(text);ok0.innerHTML="Ihre Nachricht ist in Ihrem E-Mail-Programm vorbereitet – bitte dort noch auf <b>Senden</b> tippen."});
-      return}
-    location.href="mailto:"+to+"?subject="+encodeURIComponent(betr)+"&body="+encodeURIComponent(text)}
-  var ok=$("qOk");ok.classList.remove("hidden");ok.innerHTML="Danke! Ihre Nachricht ist vorbereitet"+(kanal==="whatsapp"?" in WhatsApp":" in Ihrem E-Mail-Programm")+" – bitte dort noch auf <b>Senden</b> tippen. "+esc(v.firma)+" antwortet Ihnen direkt.";
+  var to=v.email||PORTAL.kontakt.email,wa=intlNr(v.whatsapp||PORTAL.kontakt.whatsapp),ok0=$("qOk");
+  if(kanal==="whatsapp"&&!wa){toast("Für diesen Vermieter ist keine WhatsApp-Nummer hinterlegt – bitte per E-Mail senden",3600);return}
+  /* dieselbe Anfrage nur einmal an den Vermieter übermitteln (doppeltes Tippen, E-Mail + WhatsApp) */
+  var key=[l.id,name.toLowerCase(),mail.toLowerCase(),rec.von,rec.bis,rec.erwachsene,rec.hunde,rec.nachricht].join("|"),schon=INQ_SENT[key];
+  if(schon==="läuft")return;
+  if(kanal==="whatsapp"){
+    if(!schon){INQ_SENT[key]="ok";api("inquiry",{inquiry:rec}).catch(function(){var a=lsGet("om_inq",[]);a.unshift(rec);lsSet("om_inq",a.slice(0,200))})}
+    var wu="https://wa.me/"+wa+"?text="+encodeURIComponent(text),w0=null;try{w0=window.open(wu,"_blank")}catch(e){}if(!w0)location.href=wu;
+    ok0.classList.remove("hidden");ok0.innerHTML="Danke! Ihre Nachricht ist in WhatsApp vorbereitet – bitte dort noch auf <b>Senden</b> tippen. "+esc(v.firma)+" antwortet Ihnen direkt.";return}
+  if(schon==="ok"){ok0.classList.remove("hidden");ok0.innerHTML="Ihre Anfrage ist bereits beim Vermieter eingegangen – Sie müssen sie nicht noch einmal senden.";return}
+  var betr="Anfrage "+l.name+(rec.von?" ab "+parse(rec.von).toLocaleDateString("de-DE"):"");
+  var btns=document.querySelectorAll("[onclick^=\"sendInq\"]");function sperr(x){btns.forEach(function(b){b.disabled=x;b.style.opacity=x?.6:""})}
+  function fertig(){INQ_SENT[key]="ok";sperr(false);ok0.innerHTML="Danke! Ihre Anfrage ist beim Vermieter eingegangen. Sie erhalten die Antwort "+(mail?"per E-Mail an "+esc(mail):"telefonisch")+"."}
+  function mailto(){INQ_SENT[key]="";sperr(false);location.href="mailto:"+to+"?subject="+encodeURIComponent(betr)+"&body="+encodeURIComponent(text);ok0.innerHTML="Ihre Nachricht ist in Ihrem E-Mail-Programm vorbereitet – bitte dort noch auf <b>Senden</b> tippen."}
+  INQ_SENT[key]="läuft";sperr(true);ok0.classList.remove("hidden");ok0.textContent="Wird gesendet …";
+  /* 1. Portal-Backend (benachrichtigt den Vermieter per E-Mail) – 2. nur wenn das scheitert: Mailer – 3. sonst E-Mail-Programm */
+  api("inquiry",{inquiry:rec}).then(function(r){if(r&&r.ok===false)throw 0;fertig()}).catch(function(){
+    var a=lsGet("om_inq",[]);a.unshift(rec);lsSet("om_inq",a.slice(0,200));
+    if(!MAILER_URL)return mailto();
+    fetch(MAILER_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({art:"anfrage",an:to,gastMail:mail,betreff:betr,text:text})})
+      .then(function(r){return r.json()}).then(function(j){if(!j||!j.ok)throw 0;fertig()}).catch(mailto)});
 }
 
 /* Schnellzugriff */
